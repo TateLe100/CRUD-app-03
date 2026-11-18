@@ -53,6 +53,15 @@ public class ReadingEntriesController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ReadingEntryDto>> CreateEntry(int bookId, CreateReadingEntryDto dto)
     {
+        var lastPage = await _context.ReadingEntries
+            .Where(e => e.BookId == bookId)
+            .MaxAsync(e => (int?)e.EndPage) ?? 0;
+
+        var expectedStart = Math.Max(lastPage, 1);
+
+        if (dto.StartPage != expectedStart)
+            return BadRequest($"Your next entry must start at page {expectedStart}.");
+        
         var book = await _context.Books.FindAsync(bookId);
         if (book is null) return NotFound("Book not found.");
 
@@ -68,6 +77,13 @@ public class ReadingEntriesController : ControllerBase
         };
 
         _context.ReadingEntries.Add(entry);
+        
+        //update Saved book to track the correct page
+
+        // book.CurrentPage = dto.EndPage;
+        //
+        // _context.Books.Update(book);
+        
         await _context.SaveChangesAsync();
 
         await RecalculateCurrentPage(book);

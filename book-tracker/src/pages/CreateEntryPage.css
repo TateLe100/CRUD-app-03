@@ -1,0 +1,115 @@
+.entry-page {
+    max-width: 640px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.entry-page h1 {
+    font-size: 1.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.entry-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    border: 1px solid rgba(128, 128, 128, 0.3);
+    border-radius: 12px;
+}
+
+/* Start + End Page side by side */
+.page-range {
+    display: flex;
+    gap: 1rem;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    flex: 1;
+}
+
+.field label {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.field input,
+.field textarea {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid rgba(128, 128, 128, 0.4);
+    border-radius: 8px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.field input:focus,
+.field textarea:focus {
+    outline: none;
+    border-color: #646cff;
+    box-shadow: 0 0 0 3px rgba(100, 108, 255, 0.25);
+}
+
+.field textarea {
+    min-height: 200px;
+    resize: vertical;   /* user can drag it taller, not wider */
+    line-height: 1.5;
+}
+
+.form-error {
+    margin: 0;
+    padding: 0.6rem 0.75rem;
+    border-radius: 8px;
+    color: #c0392b;
+    background: rgba(192, 57, 43, 0.1);
+    font-size: 0.9rem;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.form-actions button {
+    padding: 0.6rem 1.5rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    background: #646cff;
+    color: white;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.form-actions button:hover:not(:disabled) {
+    background: #535bf2;
+}
+
+.form-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.field .input-error {
+    border-color: #c0392b;
+}
+
+.field .input-error:focus {
+    border-color: #c0392b;
+    box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.25);
+}
+
+.field-error {
+    color: #c0392b;
+    font-size: 0.85rem;
+}
+/* Stack the page inputs on small screens */
+@media (max-width: 480px) {
+    .page-range {
+        flex-direction: column;
+    }
+}
