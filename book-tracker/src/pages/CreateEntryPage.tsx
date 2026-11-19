@@ -1,8 +1,9 @@
-import React, { useState } from 'react'
-import { useNavigate, useParams } from "react-router-dom";
+import React, {useEffect, useState} from 'react'
+import {Link, useNavigate, useParams} from "react-router-dom";
 import type { NewReadingEntry } from "../types/ReadingEntry.ts";
 import { createReadingEntry } from "../api/readingEntries.ts";
 import './CreateEntryPage.css'
+import {getBook} from "../api/books.ts";
 
 function CreateEntryPage() {
     const { bookId } = useParams();
@@ -21,11 +22,50 @@ function CreateEntryPage() {
     const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
     const [submitting, setSubmitting] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
+    const [loading, setLoading] = useState<boolean>(true);
+
+    useEffect(() => {
+        if (Number.isNaN(id)) return;
+
+        const fetchBook = async () => {
+            setLoading(true);
+            setError(null);
+
+            try {
+                const data = await getBook(id);
+                const start = Math.max(1, data.currentPage);
+                setStartPage(start);
+                setEndPage(start + 1);
+            } catch (err) {
+                setError(err instanceof Error ? err.message : "Something went wrong");
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchBook();
+    }, [id]);
+
+    if (Number.isNaN(id)) {
+        return (
+            <div className="entry-page">
+                <h1>That isn't a valid book link</h1>
+                <Link to="/">Back to your books</Link>
+            </div>
+        );
+    }
+
+    if (loading) {
+        return <div className="detail-page"><p className="status-text">Loading book…</p></div>;
+    }
+
+    if (loading) {
+        return <div className="detail-page"><p className="status-text">Loading book…</p></div>;
+    }
 
     function validate(): FieldErrors {
         const errors: FieldErrors = {};
 
-        // Pages must be at least 1, so 0 (the default / an empty input) counts as "not filled in"
         if (startPage < 1) errors.startPage = "Start page is required.";
         if (endPage < 1) errors.endPage = "End page is required.";
         else if (endPage <= startPage) errors.endPage = "End page must be after the start page.";
@@ -41,13 +81,6 @@ function CreateEntryPage() {
         const errors = validate();
         setFieldErrors(errors);
         if (Object.keys(errors).length > 0) return; // stop if anything is wrong
-
-        if (endPage < startPage) {
-            setError("End page can't be before start page.");
-            return;
-        }
-
-        if (endPage <= startPage) return "End page must be after the start page.";
 
         const newEntry: NewReadingEntry = {
             startPage,
@@ -77,6 +110,7 @@ function CreateEntryPage() {
                         <label htmlFor="startPage">Start Page</label>
                         <input
                             id="startPage"
+                            readOnly
                             type="number"
                             min={0}
                             value={startPage}
@@ -112,6 +146,7 @@ function CreateEntryPage() {
                 {error && <p className="form-error">{error}</p>}
 
                 <div className="form-actions">
+                    <Link to={`/book/${id}`}>Cancel</Link>
                     <button type="submit" disabled={submitting}>
                         {submitting ? "Saving..." : "Save Entry"}
                     </button>

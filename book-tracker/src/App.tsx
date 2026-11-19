@@ -15,7 +15,7 @@ function App() {
           <Route path="/" element={<HomePage />}/>
           <Route path="/about" element={<AboutPage />}/>
           <Route path="/book/:bookId" element={<BookDetailsPage  />}/>
-          <Route path="/book/:bookId/entries/new" element={<CreateEntryPage  />}/>
+          <Route path="/book/:bookId/entry/new" element={<CreateEntryPage  />}/>
         </Routes>
       </>
 

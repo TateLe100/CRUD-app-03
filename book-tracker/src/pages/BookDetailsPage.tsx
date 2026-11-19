@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Link, useParams } from "react-router-dom";
 import type { Book } from "../types/Book";
 import { getBook } from "../api/books.ts";
@@ -104,8 +104,18 @@ function BookDetailsPage() {
                         <dd>{book.id}</dd>
                     </div>
                 </dl>
+
                 <section className="entries-section">
-                    <h2>Reading entries</h2>
+                    <div className="entries-header">
+                        <h2>Reading entries</h2>
+                        <Link
+                            to={`/book/${book.id}/entry/new`}
+                            className="create-entry-btn"
+                            style={{ "--accent": accentFor(book.id) } as CSSProperties}
+                        >
+                            + New entry
+                        </Link>
+                    </div>
 
                     {entriesLoading ? (
                         <p className="status-text">Loading entries…</p>

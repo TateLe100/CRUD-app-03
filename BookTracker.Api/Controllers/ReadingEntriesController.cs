@@ -53,6 +53,9 @@ public class ReadingEntriesController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ReadingEntryDto>> CreateEntry(int bookId, CreateReadingEntryDto dto)
     {
+        var book = await _context.Books.FindAsync(bookId);
+        if (book is null) return NotFound("Book not found.");
+        
         var lastPage = await _context.ReadingEntries
             .Where(e => e.BookId == bookId)
             .MaxAsync(e => (int?)e.EndPage) ?? 0;
@@ -62,8 +65,6 @@ public class ReadingEntriesController : ControllerBase
         if (dto.StartPage != expectedStart)
             return BadRequest($"Your next entry must start at page {expectedStart}.");
         
-        var book = await _context.Books.FindAsync(bookId);
-        if (book is null) return NotFound("Book not found.");
 
         var error = ValidatePages(dto.StartPage, dto.EndPage, book.TotalPages, dto.Summary);
         if (error is not null) return BadRequest(error);
@@ -77,12 +78,6 @@ public class ReadingEntriesController : ControllerBase
         };
 
         _context.ReadingEntries.Add(entry);
-        
-        //update Saved book to track the correct page
-
-        // book.CurrentPage = dto.EndPage;
-        //
-        // _context.Books.Update(book);
         
         await _context.SaveChangesAsync();
 
@@ -127,7 +122,14 @@ public class ReadingEntriesController : ControllerBase
 
         var entry = await _context.ReadingEntries
             .FirstOrDefaultAsync(e => e.Id == id && e.BookId == bookId);
-        if (entry is null) return NotFound();
+        if (entry is null) return NotFound("Entry not found.");
+
+        var latestPage = await _context.ReadingEntries
+            .Where(e => e.BookId == bookId)
+            .MaxAsync(e => e.EndPage); 
+
+        if (entry.EndPage != latestPage)
+            return BadRequest("Only your most recent entry can be deleted.");
 
         _context.ReadingEntries.Remove(entry);
         await _context.SaveChangesAsync();
