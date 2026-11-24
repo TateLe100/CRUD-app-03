@@ -8,3 +8,4 @@ export type ReadingEntry = {
 }
 
 export type NewReadingEntry = Omit<ReadingEntry, "id" | "bookId" | "dateRead">;
+export type UpdateReadingEntry = Omit<ReadingEntry, "bookId" | "dateRead">;

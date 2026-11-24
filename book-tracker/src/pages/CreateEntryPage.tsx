@@ -59,10 +59,6 @@ function CreateEntryPage() {
         return <div className="detail-page"><p className="status-text">Loading book…</p></div>;
     }
 
-    if (loading) {
-        return <div className="detail-page"><p className="status-text">Loading book…</p></div>;
-    }
-
     function validate(): FieldErrors {
         const errors: FieldErrors = {};
 

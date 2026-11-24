@@ -5,8 +5,9 @@ import { getBook } from "../api/books.ts";
 import "./BookDetailsPage.css";
 import { accentFor } from "../utils/accent";
 import type {ReadingEntry} from "../types/ReadingEntry.ts";
-import {getEntriesForBook} from "../api/readingEntries.ts";
+import {deleteReadingEntry, getEntriesForBook} from "../api/readingEntries.ts";
 import ReadingEntries from "../components/ReadingEntries.tsx";
+import ConfirmDialog from "../components/ConfirmDialog.tsx";
 
 
 function BookDetailsPage() {
@@ -20,6 +21,9 @@ function BookDetailsPage() {
     const [entries, setEntries] = useState<ReadingEntry[]>([]);
     const [entriesLoading, setEntriesLoading] = useState<boolean>(true);
     const [entriesError, setEntriesError] = useState<string | null>(null);
+
+    const [entryToDelete, setEntryToDelete] = useState<ReadingEntry | null>(null);
+    const [deleting, setDeleting] = useState<boolean>(false);
 
     useEffect(() => {
         if (Number.isNaN(id)) return;
@@ -61,6 +65,29 @@ function BookDetailsPage() {
 
         fetchEntries();
     }, [id]);
+
+    // Delete button just opens the dialog
+    function handleDeleteEntry(entry: ReadingEntry) {
+        setEntryToDelete(entry);
+    }
+
+    // "Delete entry" in the dialog does the real delete
+    async function confirmDeleteEntry() {
+        if (!entryToDelete) return;
+
+        try {
+            setDeleting(true);
+            setEntriesError(null);
+            await deleteReadingEntry(id, entryToDelete.id);
+            // Remove it from the list without refetching
+            setEntries((current) => current.filter((e) => e.id !== entryToDelete.id));
+        } catch (err) {
+            setEntriesError(err instanceof Error ? err.message : "Something went wrong deleting the entry.");
+        } finally {
+            setDeleting(false);
+            setEntryToDelete(null);
+        }
+    }
 
     if (Number.isNaN(id)) {
         return <StatusMessage title="That isn't a valid book link" message="Go back to your books and pick one from the list." />;
@@ -122,9 +149,24 @@ function BookDetailsPage() {
                     ) : entriesError ? (
                         <p className="status-text">{entriesError}</p>
                     ) : (
-                        <ReadingEntries entries={entries} />
+                        <ReadingEntries entries={entries} onDelete={handleDeleteEntry} />
                     )}
                 </section>
+
+                <ConfirmDialog
+                    open={entryToDelete !== null}
+                    title="Delete this entry?"
+                    message={
+                        entryToDelete
+                            ? `Pages ${entryToDelete.startPage}–${entryToDelete.endPage} and its summary will be removed. This can't be undone.`
+                            : ""
+                    }
+                    confirmLabel="Delete entry"
+                    busyLabel="Deleting…"
+                    busy={deleting}
+                    onConfirm={confirmDeleteEntry}
+                    onCancel={() => setEntryToDelete(null)}
+                />
             </div>
         </div>
     );

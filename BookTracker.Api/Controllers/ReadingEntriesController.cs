@@ -99,11 +99,25 @@ public class ReadingEntriesController : ControllerBase
         var entry = await _context.ReadingEntries
             .FirstOrDefaultAsync(e => e.Id == id && e.BookId == bookId);
         if (entry is null) return NotFound();
-
+        
+        if (dto.StartPage != entry.StartPage)
+            return BadRequest($"Start page can't be changed (must stay {entry.StartPage}).");
+        
         var error = ValidatePages(dto.StartPage, dto.EndPage, book.TotalPages, dto.Summary);
         if (error is not null) return BadRequest(error);
 
-        entry.StartPage = dto.StartPage;
+        // test if the entry is the latest 
+        var latestEntryId = await _context.ReadingEntries
+            .Where(e => e.BookId == bookId)
+            .OrderByDescending(e => e.StartPage)
+            .Select(e => e.Id)
+            .FirstAsync();
+        
+        var isLatest = entry.Id == latestEntryId;
+        
+        if (!isLatest && dto.EndPage != entry.EndPage)
+            return BadRequest("Only the most recent entry's pages can be changed.");
+        
         entry.EndPage = dto.EndPage;
         entry.Summary = dto.Summary.Trim();
 
