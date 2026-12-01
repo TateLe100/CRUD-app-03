@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import type { Book } from "../types/Book";
-import { getBook } from "../api/books.ts";
+import {deleteBook, getBook} from "../api/books.ts";
 import "./BookDetailsPage.css";
 import { accentFor } from "../utils/accent";
 import type {ReadingEntry} from "../types/ReadingEntry.ts";
@@ -13,6 +13,7 @@ import ConfirmDialog from "../components/ConfirmDialog.tsx";
 function BookDetailsPage() {
     const { bookId } = useParams();
     const id = Number(bookId);
+    const navigate = useNavigate();
 
     const [book, setBook] = useState<Book | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
@@ -21,8 +22,11 @@ function BookDetailsPage() {
     const [entries, setEntries] = useState<ReadingEntry[]>([]);
     const [entriesLoading, setEntriesLoading] = useState<boolean>(true);
     const [entriesError, setEntriesError] = useState<string | null>(null);
+    const [bookError, setBookError] = useState<string | null>(null);
 
     const [entryToDelete, setEntryToDelete] = useState<ReadingEntry | null>(null);
+    const [showDeleteBook, setShowDeleteBook] = useState<boolean>(false);
+
     const [deleting, setDeleting] = useState<boolean>(false);
 
     useEffect(() => {
@@ -71,6 +75,7 @@ function BookDetailsPage() {
         setEntryToDelete(entry);
     }
 
+
     // "Delete entry" in the dialog does the real delete
     async function confirmDeleteEntry() {
         if (!entryToDelete) return;
@@ -86,6 +91,21 @@ function BookDetailsPage() {
         } finally {
             setDeleting(false);
             setEntryToDelete(null);
+        }
+    }
+
+    async function confirmDeleteBook() {
+
+        try {
+            setDeleting(true);
+            setBookError(null);
+            await deleteBook(id);
+            navigate("/");
+        } catch (err) {
+            setBookError(err instanceof Error ? err.message : "Something went wrong deleting this book.");
+            setShowDeleteBook(false);
+        } finally {
+            setDeleting(false);
         }
     }
 
@@ -123,7 +143,17 @@ function BookDetailsPage() {
                         <h1 className="detail-title">{book.title}</h1>
                         <p className="detail-author">{book.author}</p>
                     </div>
+
+                    <button
+                        type="button"
+                        className="entry-delete-btn detail-delete-btn"
+                        onClick={() => setShowDeleteBook(true)}
+                    >
+                        Delete book
+                    </button>
                 </header>
+
+                {bookError && <p className="status-text">{bookError}</p>}
 
                 <dl className="detail-fields">
                     <div>
@@ -167,6 +197,18 @@ function BookDetailsPage() {
                     onConfirm={confirmDeleteEntry}
                     onCancel={() => setEntryToDelete(null)}
                 />
+
+                <ConfirmDialog
+                    open={showDeleteBook}
+                    title="Delete this book?"
+                    message={`"${book.title}" and its ${entries.length} reading ${entries.length === 1 ? "entry" : "entries"} will be removed. This can't be undone.`}
+                    confirmLabel="Delete book"
+                    busyLabel="Deleting…"
+                    busy={deleting}
+                    onConfirm={confirmDeleteBook}
+                    onCancel={() => setShowDeleteBook(false)}
+                />
+
             </div>
         </div>
     );

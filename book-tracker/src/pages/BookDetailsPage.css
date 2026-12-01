@@ -60,6 +60,12 @@
     line-height: 1.1;
 }
 
+/* Pushes the Delete book button to the right side of the header */
+.detail-delete-btn {
+    margin-left: auto;
+    align-self: center;
+}
+
 .detail-author {
     margin-top: 0.4rem;
     color: var(--muted);

@@ -21,3 +21,14 @@ export async function getBook(id: number): Promise<Book> {
 
     return response.json();
 }
+
+export async function deleteBook(bookId: number): Promise<void> {
+    const response = await fetch(`${BASE_URL}/${bookId}`, {
+        method: 'DELETE',
+    });
+
+    if (!response.ok) {
+        const message = await response.text();
+        throw new Error(message || `Failed to delete book (status ${response.status})`);
+    }
+}
