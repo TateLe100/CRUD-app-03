@@ -1,6 +1,7 @@
 ﻿using BookTracker.Api.Data;
 using BookTracker.Api.DTOs;
 using BookTracker.Api.Entities;
+using BookTracker.Api.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,10 +12,12 @@ namespace BookTracker.Api.Controllers;
 public class BooksController : ControllerBase
 {
     private readonly AppDbContext _context;
+    private readonly OpenLibraryService _openLibraryService;
 
-    public BooksController(AppDbContext context)
+    public BooksController(AppDbContext context,  OpenLibraryService openLibraryService)
     {
         _context = context;
+        _openLibraryService = openLibraryService;
     }
 
     // GET: api/books
@@ -34,7 +37,7 @@ public class BooksController : ControllerBase
     }
 
     // GET: api/books/5
-    [HttpGet("{id}")]
+    [HttpGet("{id:int}")]
     public async Task<ActionResult<BookDto>> GetBook(int id)
     {
         var book = await _context.Books

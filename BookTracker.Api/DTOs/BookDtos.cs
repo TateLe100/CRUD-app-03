@@ -25,3 +25,13 @@ public record UpdateBookDto(
     int CurrentPage,
     int? TotalPages,
     bool IsFinished);
+    
+    
+// What the API sends back for an Open Library serach result 
+public record SearchBookResultDto(
+    string Title,
+    string? Author,
+    int? TotalPages,
+    string? CoverUrl,
+    string ExternalId
+);
